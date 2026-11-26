@@ -58,16 +58,41 @@ pi -e ./            # 以本地包方式加载
 
 ## 发布
 
-OIDC 可信发布（无长期 token）：推一个 `v*` tag，GitHub Actions 用 OIDC 取短期凭证 `npm publish --provenance`。
+发布走 **GitHub Actions + npm OIDC trusted publishing**：仓库里没有任何 `NPM_TOKEN`，
+本地也不留凭据（`npm logout` 过）。每次发布会自动签名 SLSA provenance。
 
 ```bash
+# 1) 改版本 + 提交
 npm version patch --no-git-tag-version
-git commit -am "release: v0.1.1"
-git tag v0.1.1 && git push --follow-tags
+git commit -am "release: v0.1.2"
+# 2) 打 tag 推送即触发 .github/workflows/publish.yml
+git tag v0.1.2 && git push origin main --follow-tags
 ```
 
-首次发布例外：npm 不允许给还不存在的包预配置 trusted publisher，所以首版必须手工
-`npm publish --access public`，之后用 `npm trust github pi-command-timeout --file publish.yml --repository suveng/pi-command-timeout --allow-publish` 绑定。
+### 首次发布（一次性，已完成，留作参考）
+
+npm 只给**已存在**的包配 trusted publisher，但新名字第一次 `npm publish` 会先建一个
+`0.0.0-stage` 临时占位版本（Temporary Holding Version），名字就此归你。所以顺序是：
+
+```bash
+# ① 本地占名（安全密钥账号要加 --auth-type=web，且必须跑在 TTY 上，否则只会拿到 EOTP）
+npm publish --auth-type=web --registry=https://registry.npmjs.org --access public
+# ② 绑定 OIDC（npm >= 11.15）
+npm trust github pi-command-timeout --file publish.yml \
+  --repository suveng/pi-command-timeout --allow-publish --yes \
+  --registry=https://registry.npmjs.org
+# ③ 之后全部交给 CI（本包 0.1.1 就是这么发的）
+```
+
+### 装到 pi
+
+```bash
+pi install npm:pi-command-timeout@0.1.1
+```
+
+> 注意：如果本机 `~/.npmrc` 把 registry 指到了镜像（如 `registry.npmmirror.com`），新包的
+> `latest` 可能还停在 `0.0.0-stage` 占位包（里面没有扩展），装出来是空包。此时显式拉具体版本：
+> `npm i pi-command-timeout@<ver> --prefix ~/.pi/agent/npm --registry=https://registry.npmjs.org --prefer-online`
 
 ## License
 
