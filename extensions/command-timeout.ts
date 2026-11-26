@@ -18,9 +18,9 @@ const COMMAND_TOOLS = new Set(["bash", "powershell"]);
 const DEFAULT_SECONDS = 120;
 
 function resolveDefaultSeconds(): number | undefined {
-	const raw = (process.env.PI_COMMAND_TIMEOUT ?? "").trim().toLowerCase();
-	if (raw === "off" || raw === "0" || raw === "false" || raw === "disabled") return undefined;
-	const parsed = Number(raw);
+	const toggle = (process.env.PI_COMMAND_TIMEOUT ?? "").trim().toLowerCase();
+	if (toggle === "off" || toggle === "0" || toggle === "false" || toggle === "disabled") return undefined;
+	const parsed = Number((process.env.PI_COMMAND_TIMEOUT_SEC ?? "").trim());
 	return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_SECONDS;
 }
 
