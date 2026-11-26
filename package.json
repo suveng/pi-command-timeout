@@ -1,0 +1,39 @@
+{
+  "name": "pi-command-timeout",
+  "version": "0.1.0",
+  "description": "Pi extension that gives bash/powershell tool calls a default timeout, so a hung command can never stall a session.",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "pi-coding-agent",
+    "timeout",
+    "bash"
+  ],
+  "license": "MIT",
+  "author": "suveng",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suveng/pi-command-timeout.git"
+  },
+  "homepage": "https://github.com/suveng/pi-command-timeout#readme",
+  "bugs": {
+    "url": "https://github.com/suveng/pi-command-timeout/issues"
+  },
+  "files": [
+    "extensions/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/command-timeout.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
