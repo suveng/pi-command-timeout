@@ -1,6 +1,6 @@
 {
   "name": "pi-command-timeout",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pi extension that gives bash/powershell tool calls a default timeout, so a hung command can never stall a session.",
   "keywords": [
     "pi-package",
